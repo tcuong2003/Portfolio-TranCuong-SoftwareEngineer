@@ -1,5 +1,7 @@
 # Tran Cuong — Portfolio
 
+**[View the live site →](https://tran-cuong-portfolio.vercel.app)**
+
 My personal portfolio, told as a 3D scroll story. A small character breaks apart and rebuilds itself in a new scene as you scroll through my experience, projects and contact details.
 
 ![The opening scene of the portfolio](docs/hero.jpg)
@@ -50,7 +52,7 @@ npm run preview
 <details>
 <summary>Deploying to Vercel</summary>
 
-Import the repository with the Vite preset and `npm run build` as the build command. No backend is needed. To use a custom domain in the canonical link and social preview, set `SITE_URL` to the full address.
+Every push to `main` deploys automatically. Build settings are in `vercel.json`, and no backend is needed. To use a custom domain in the canonical link and social preview, set `SITE_URL` to the full address.
 
 </details>
 
