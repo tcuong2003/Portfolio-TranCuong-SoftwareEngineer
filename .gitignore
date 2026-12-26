@@ -3,3 +3,5 @@ dist/
 .prerender-*/
 .DS_Store
 .openchamber/
+.vercel
+.env*
