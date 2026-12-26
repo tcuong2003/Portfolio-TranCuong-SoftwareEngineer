@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Tran Cuong is a frontend-focused software engineer in Ho Chi Minh City, Vietnam. Explore his experience and projects." />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Tran Cuong — Software Engineer" />
+    <meta property="og:description" content="Explore Tran Cuong's frontend engineering experience and full-stack projects." />
+    <meta property="og:image" content="/social-preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Portrait of Tran Cuong next to his name and frontend software engineer title" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f8f5f4" />
+    <script>
+      (() => {
+        let theme;
+        try {
+          theme = localStorage.getItem('portfolio-theme');
+        } catch {}
+        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#121011' : '#f8f5f4';
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <title>Tran Cuong — Software Engineer</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
