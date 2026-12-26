@@ -1,12 +1,59 @@
 # Tran Cuong — Portfolio
 
-A responsive English/Vietnamese portfolio based on Tran Cuong's CV. Built with React, TypeScript and Vite. A Three.js scene fixed behind the page follows the scroll: a chibi character built in code comes apart and reassembles in each section. `src/scene/stage.ts` holds the poses and scroll timing, `character.ts` the character and `props.ts` the props. The scene and Lenis load separately from the core UI. Visitors who prefer reduced motion get still poses, and the page works without WebGL.
+My personal portfolio, told as a 3D scroll story. A small character breaks apart and rebuilds itself in a new scene as you scroll through my experience, projects and contact details.
+
+![The opening scene of the portfolio](docs/hero.jpg)
+
+| Experience | Projects |
+| --- | --- |
+| ![Experience scene](docs/experience.jpg) | ![Projects scene](docs/work.jpg) |
+| **About** | **Contact** |
+| ![About scene](docs/about.jpg) | ![Contact scene](docs/contact.jpg) |
+
+## Features
+
+- **3D built in code:** the character and props are made with Three.js, with no model files to download.
+- **English and Vietnamese**, with light and dark themes.
+- **Responsive:** the layout adapts to desktops, tablets and phones.
+- **Works for everyone:** still poses for visitors who prefer reduced motion, and a readable page without WebGL.
+- **Adapts to slower devices:** rendering quality steps down when the frame rate stays low.
+
+## Built with
+
+React · TypeScript · Vite · Three.js · Lenis
+
+## Run it locally
 
 ```sh
 npm install
 npm run dev
 ```
 
-`npm run build` checks TypeScript and renders the initial English page to `dist/index.html`. Run `npm run preview` to test the production output. Edit portfolio details in `src/profile.ts` and translated text in `src/locale.ts`.
+To check the production version:
 
-For Vercel, use the Vite preset and the `npm run build` command. Set `SITE_URL` to the final public URL if you want to override Vercel’s production URL for canonical and social metadata. No backend is required. The site does not bundle the CV PDF or publish the phone number.
+```sh
+npm run build
+npm run preview
+```
+
+## Where things are
+
+| To change | Edit |
+| --- | --- |
+| Links, experience, project, skills | `src/profile.ts` |
+| English and Vietnamese text | `src/locale.ts` |
+| Character and hair | `src/scene/character.ts`, `src/scene/hair.ts` |
+| Props in each scene | `src/scene/props.ts` |
+| Poses and scroll timing | `src/scene/stage.ts` |
+| Colors and layout | `src/style.css` |
+
+<details>
+<summary>Deploying to Vercel</summary>
+
+Import the repository with the Vite preset and `npm run build` as the build command. No backend is needed. To use a custom domain in the canonical link and social preview, set `SITE_URL` to the full address.
+
+</details>
+
+## Contact
+
+[LinkedIn](https://www.linkedin.com/in/trancuong2003/) · [GitHub](https://github.com/tcuong2003) · [Email](mailto:trancuong4896@gmail.com)
