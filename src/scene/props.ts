@@ -44,15 +44,9 @@ export function createDesk() {
   return new Assembly(group, 97, 2.4);
 }
 
-const EDITORS = [
-  [
-    ['const', ' currentRole = {'], ['  company: ', "'VPPOS Technology',"], ['  role: ', "'Frontend / Sublead',"],
-    ['  stack: ', "['React', 'Next.js',"], ['', "    'TypeScript', 'Zustand'],"], ['  status: ', "'shipping',"], ['}', ''],
-  ],
-  [
-    ['const', ' previousRole = {'], ['  company: ', "'FPT Software',"], ['  product: ', "'Learning platform',"],
-    ['  stack: ', "['JavaScript', 'Django',"], ['', "    'HTML', 'CSS'],"], ['}', ''],
-  ],
+const CODE = [
+  ['const', ' developer = {'], ['  name: ', "'Tran Cuong',"], ['  role: ', "'Software Engineer',"],
+  ['  focus: ', "'Frontend',"], ['  stack: ', "['React', 'Next.js'],"], ['  city: ', "'Ho Chi Minh City',"], ['}', ''],
 ];
 
 export function createMonitor(onTexture: () => void) {
@@ -72,13 +66,13 @@ export function createMonitor(onTexture: () => void) {
   image.onload = () => { storefront = image; last = ''; onTexture(); };
   image.src = '/fashion-storefront.webp';
 
-  /** file: which editor to show. typed: 0 to 1. shop: how far the storefront has wiped over the editor. */
-  function draw(file: number, typed: number, shop: number) {
-    const lines = EDITORS[file];
+  /** typed: 0 to 1. shop: how far the storefront has wiped over the editor. */
+  function draw(typed: number, shop: number) {
+    const lines = CODE;
     const total = lines.reduce((sum, line) => sum + line[0].length + line[1].length, 0);
     let left = Math.round(total * typed);
     const wipe = Math.round(shop * 48) / 48;
-    const key = `${file}:${left}:${wipe}`;
+    const key = `${left}:${wipe}`;
     if (key === last) return;
     last = key;
     context.fillStyle = '#1a0d12';
@@ -94,7 +88,7 @@ export function createMonitor(onTexture: () => void) {
     context.font = '600 30px ui-monospace, Menlo, monospace';
     context.fillStyle = '#ffc3cd';
     context.textAlign = 'center';
-    context.fillText(file ? 'lms.ts' : 'career.ts', 576, 48);
+    context.fillText('about.ts', 576, 48);
     context.textAlign = 'left';
     context.font = '600 40px ui-monospace, Menlo, monospace';
     let cursor: [number, number] | undefined;
@@ -126,7 +120,7 @@ export function createMonitor(onTexture: () => void) {
     }
     texture.needsUpdate = true;
   }
-  draw(0, 0, 0);
+  draw(0, 0);
   return { assembly: new Assembly(group, 13, 1.8), stand, draw };
 }
 
@@ -262,7 +256,21 @@ export function createContact() {
     addMesh(letter, new THREE.CapsuleGeometry(0.008, 0.34, 4, 8), seam, [side * 0.29, -0.16, 0.036], [0, 0, side * 0.95]);
   }
   addMesh(letter, new THREE.SphereGeometry(0.085, 24, 16), matte(0xf0405f, 0.35), [0, -0.02, 0.04], [0, 0, 0], [1, 1, 0.4]);
-  return { assembly: new Assembly(group, 23, 1.8), letter };
+  // Projector light rising from the platform.
+  const assembly = new Assembly(group, 23, 1.8);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.95, 1.4, 2.6, 64, 1, true), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: { value: 0 }, uStrength: { value: 0 } },
+    vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec2 vUv; uniform float uTime, uStrength; void main() { float bands = 0.7 + 0.3 * sin(vUv.y * 70.0 - uTime * 3.0); float rays = 0.65 + 0.35 * sin(vUv.x * 88.0 + uTime * 0.6) * sin(vUv.x * 37.0 - uTime * 0.4); gl_FragColor = vec4(1.0, 0.42, 0.52, pow(1.0 - vUv.y, 2.2) * bands * rays * 0.42 * uStrength); }',
+  }));
+  beam.position.y = -0.62;
+  group.add(beam);
+  const shine = (time: number, strength: number) => {
+    beam.visible = strength > 0.01;
+    beam.material.uniforms.uTime.value = time;
+    beam.material.uniforms.uStrength.value = strength;
+  };
+  return { assembly, letter, shine };
 }
 
 export function createHeroProps() {
@@ -287,7 +295,29 @@ export function createHeroProps() {
   });
   addMesh(group, new THREE.SphereGeometry(0.17, 32, 24), matte(0xff7f95, 0.2), [1.9, -0.75, 0.6]);
   addMesh(group, new THREE.SphereGeometry(0.09, 24, 18), matte(0xfff0ed, 0.25), [-1.8, 1.25, 0.1]);
-  return { assembly: new Assembly(group, 31, 2), ring, floats };
+  // Wide orbits, with a satellite and a moon travelling along them.
+  const orbits = ([[2.55, 1.25, 0.5, 0.38], [2.4, 1.05, -0.62, 0.3]] as const).map(([radius, tilt, lean, opacity]) => {
+    const orbit = addGroup(group, 0, -0.1, -0.2);
+    orbit.rotation.set(tilt, lean, 0);
+    addMesh(orbit, new THREE.TorusGeometry(radius, 0.009, 8, 180), glow(0xffa3b2, opacity)).castShadow = false;
+    return { orbit, radius };
+  });
+  const satellite = addGroup(orbits[0].orbit);
+  addMesh(satellite, new RoundedBoxGeometry(0.17, 0.17, 0.24, 3, 0.03), matte(0xf2c06b, 0.35));
+  addMesh(satellite, new THREE.ConeGeometry(0.09, 0.07, 20, 1, true), matte(0xfff5f2, 0.4), [0, 0, 0.17], [-Math.PI / 2, 0, 0]);
+  for (const side of [-1, 1]) {
+    addMesh(satellite, new THREE.BoxGeometry(0.34, 0.2, 0.015), matte(0x27345f, 0.25), [side * 0.29, 0, 0]);
+    addMesh(satellite, new THREE.BoxGeometry(0.012, 0.21, 0.02), matte(0xc9d3ee, 0.3), [side * 0.29, 0, 0]);
+  }
+  const moon = addGroup(orbits[1].orbit);
+  addMesh(moon, new THREE.SphereGeometry(0.14, 28, 20), matte(0xf3e8e6, 0.55));
+  const circle = (time: number) => {
+    satellite.position.set(Math.cos(time * 0.34 + 0.4) * 2.55, Math.sin(time * 0.34 + 0.4) * 2.55, 0);
+    satellite.rotation.set(-1.1, time * 0.4, 0.3);
+    moon.position.set(Math.cos(2.4 - time * 0.27) * 2.4, Math.sin(2.4 - time * 0.27) * 2.4, 0);
+  };
+  circle(0);
+  return { assembly: new Assembly(group, 31, 2), ring, floats, circle };
 }
 
 /** Fragments that only appear while the character is in pieces. */

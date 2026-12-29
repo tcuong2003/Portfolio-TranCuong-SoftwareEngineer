@@ -106,6 +106,48 @@ export function createCharacter() {
 
   const assembly = new Assembly(group, 41, 2.1);
 
+  // Extras worn in single scenes. Added after the assembly, so they never scatter with the body.
+  const helmet = addMesh(head, new THREE.SphereGeometry(1.24, 40, 28), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, uniforms: { uStrength: { value: 0 } },
+    vertexShader: 'varying vec3 vNormal_, vView; void main() { vec4 at = modelViewMatrix * vec4(position, 1.0); vNormal_ = normalize(normalMatrix * normal); vView = normalize(-at.xyz); gl_Position = projectionMatrix * at; }',
+    fragmentShader: 'uniform float uStrength; varying vec3 vNormal_, vView; void main() { float edge = pow(1.0 - abs(dot(normalize(vNormal_), normalize(vView))), 2.6); float shine = smoothstep(0.93, 0.99, dot(normalize(vNormal_), normalize(vec3(-0.55, 0.6, 0.6)))); gl_FragColor = vec4(0.93, 0.96, 1.0, (edge * 0.75 + shine * 0.5 + 0.03) * uStrength); }',
+  }), [0, 0.06, 0]);
+  const cap = addGroup(head, 0, 0.92, -0.04);
+  cap.rotation.set(-0.1, 0, -0.07);
+  const cloth = new THREE.MeshStandardMaterial({ color: 0x29222b, roughness: 0.6 });
+  const gold = new THREE.MeshStandardMaterial({ color: 0xffc457, roughness: 0.4 });
+  addMesh(cap, new THREE.CylinderGeometry(0.6, 0.66, 0.3, 36), cloth, [0, 0, 0]);
+  addMesh(cap, new RoundedBoxGeometry(1.42, 0.07, 1.42, 3, 0.03), cloth, [0, 0.18, 0], [0, Math.PI / 4, 0]);
+  addMesh(cap, new THREE.SphereGeometry(0.055, 16, 12), gold, [0, 0.23, 0]);
+  addMesh(cap, new THREE.CylinderGeometry(0.014, 0.014, 0.72, 8), gold, [0.34, 0.225, 0.12], [0, -0.34, Math.PI / 2]);
+  const tassel = addGroup(cap, 0.68, 0.22, 0.24);
+  addMesh(tassel, new THREE.CylinderGeometry(0.014, 0.014, 0.3, 8), gold, [0, -0.15, 0]);
+  addMesh(tassel, new THREE.CylinderGeometry(0.025, 0.055, 0.17, 12), gold, [0, -0.37, 0]);
+  const fire = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false });
+  const halo = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false });
+  const jets = legs.map(({ knee }) => {
+    const jet = addGroup(knee, 0, -0.55, 0.05);
+    for (const [radius, length, material] of [[0.09, 0.62, fire], [0.17, 1, halo]] as const) {
+      addMesh(jet, new THREE.ConeGeometry(radius, length, 20, 1, true), material, [0, -length / 2, 0], [Math.PI, 0, 0]).castShadow = false;
+    }
+    return jet;
+  });
+
+  /** Each value runs from 0 (off) to 1 (worn). */
+  function wear(glass: number, graduation: number, thrust: number, time: number, glowColour: THREE.Color) {
+    helmet.visible = glass > 0.01;
+    (helmet.material as THREE.ShaderMaterial).uniforms.uStrength.value = glass;
+    cap.visible = graduation > 0.01;
+    cap.scale.setScalar(Math.max(0.001, graduation));
+    cap.position.y = 0.92 + (1 - graduation) * 0.9;
+    tassel.rotation.set(Math.sin(time * 1.7) * 0.12, 0, Math.sin(time * 2.1) * 0.16);
+    halo.color.copy(glowColour);
+    jets.forEach((jet, index) => {
+      jet.visible = thrust > 0.01;
+      jet.scale.set(thrust, Math.max(0.001, thrust * (0.85 + Math.sin(time * 31 + index * 2) * 0.13 + Math.sin(time * 47) * 0.08)), thrust);
+    });
+  }
+
   function apply(pose: Pose) {
     const [x, y, z, scale, turn, lean] = pose.body;
     group.position.set(x, y, z);
@@ -124,5 +166,5 @@ export function createCharacter() {
     }
   }
 
-  return { group, assembly, apply, blink: (open: number) => eyes.forEach(socket => { socket.scale.y = open; }) };
+  return { group, assembly, apply, wear, blink: (open: number) => eyes.forEach(socket => { socket.scale.y = open; }) };
 }

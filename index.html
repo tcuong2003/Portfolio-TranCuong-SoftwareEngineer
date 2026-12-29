@@ -12,16 +12,16 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Portrait of Tran Cuong next to his name and frontend software engineer title" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#f8f5f4" />
+    <meta name="theme-color" content="#08060a" />
     <script>
       (() => {
         let theme;
         try {
           theme = localStorage.getItem('portfolio-theme');
         } catch {}
-        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        const dark = theme !== 'light';
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        document.querySelector('meta[name="theme-color"]').content = dark ? '#121011' : '#f8f5f4';
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#08060a' : '#f8f5f4';
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="/mark.svg" />

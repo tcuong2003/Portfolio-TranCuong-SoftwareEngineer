@@ -2,19 +2,22 @@
 
 **[View the live site →](https://tran-cuong-portfolio.vercel.app)**
 
-My personal portfolio, told as a 3D scroll story. A small character breaks apart and rebuilds itself in a new scene as you scroll through my experience, projects and contact details.
+My personal portfolio, told as a 3D journey through space. A small character assembles itself above a planet, flies through a tunnel of light between jobs, and carries on through my projects, background and contact details as you scroll.
 
 ![The opening scene of the portfolio](docs/hero.jpg)
 
 | Experience | Projects |
 | --- | --- |
 | ![Experience scene](docs/experience.jpg) | ![Projects scene](docs/work.jpg) |
-| **About** | **Contact** |
-| ![About scene](docs/about.jpg) | ![Contact scene](docs/contact.jpg) |
+| **About** | **Skills** |
+| ![About scene](docs/about.jpg) | ![Skills scene](docs/skills.jpg) |
+| **Flight between jobs** | **Contact** |
+| ![Flying through the light tunnel](docs/flight.jpg) | ![Contact scene](docs/contact.jpg) |
 
 ## Features
 
-- **3D built in code:** the character and props are made with Three.js, with no model files to download.
+- **3D built in code:** the character, props, nebula and light tunnel are made with Three.js and custom shaders, with no model files to download.
+- **Interactive:** drag the character to turn it, click to make it jump, or steer it with the mouse in flight.
 - **English and Vietnamese**, with light and dark themes.
 - **Responsive:** the layout adapts to desktops, tablets and phones.
 - **Works for everyone:** still poses for visitors who prefer reduced motion, and a readable page without WebGL.
@@ -46,7 +49,9 @@ npm run preview
 | English and Vietnamese text | `src/locale.ts` |
 | Character and hair | `src/scene/character.ts`, `src/scene/hair.ts` |
 | Props in each scene | `src/scene/props.ts` |
-| Poses and scroll timing | `src/scene/stage.ts` |
+| Nebula, stars and planet | `src/scene/backdrop.ts` |
+| Portal and light tunnel | `src/scene/warp.ts` |
+| Poses, scene colors and scroll timing | `src/scene/stage.ts` |
 | Colors and layout | `src/style.css` |
 
 <details>
